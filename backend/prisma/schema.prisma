@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  avatar        String?
+  googleId      String    @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  senders       Sender[]
+}
+
+model Sender {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  smtpHost      String
+  smtpPort      Int
+  smtpUser      String
+  smtpPass      String
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  jobs          EmailJob[]
+  hourlyLimit   Int       @default(10)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model EmailJob {
+  id            String    @id @default(cuid())
+  subject       String
+  body          String
+  recipient     String
+  status        String    @default("scheduled") // scheduled, sent, failed
+  scheduledAt   DateTime
+  sentAt        DateTime?
+  error         String?
+  senderId      String
+  sender        Sender    @relation(fields: [senderId], references: [id])
+  bullJobId     String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}

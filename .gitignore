@@ -1,0 +1,14 @@
+# Email Scheduler - ReachInbox Assignment
+
+node_modules/
+.env
+.env.local
+dist/
+build/
+*.log
+.DS_Store
+uploads/
+*.csv
+.vscode/
+.idea/
+prisma/migrations/
